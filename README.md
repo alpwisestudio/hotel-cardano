@@ -1,7 +1,7 @@
 # Hotel Cardano Malpensa · sito (mock)
 
 Anteprima del sito per l'Hotel Cardano Malpensa (Concordi S.r.l.), via al Campo 10, Cardano al Campo. È il concept D "Notturno" (`../03-design/template/d-notturno.html`).
-Next.js 16 + Tailwind 4, in italiano e inglese. `noindex`, con "Anteprima di Alpwise Studio" nel footer.
+Next.js 16 + Tailwind 4, in italiano e inglese. Online: https://hotel-cardano.vercel.app (repo alpwisestudio/hotel-cardano, solo questa cartella via `git subtree split`). `noindex`, con "Anteprima di Alpwise Studio" nel footer.
 
 ```bash
 npm run dev -- --port 3120
