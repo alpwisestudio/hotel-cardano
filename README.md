@@ -17,6 +17,9 @@ La pagina è una notte al Cardano: si apre sulla facciata di sera, con il nome s
 - `app/img-sizes.ts`: le misure delle foto, per `next/image`.
 - `public/img/`: foto vere, tutte dal loro sito (cardanohotel.com).
 
+## Movimento
+All'apertura le lettere dell'insegna si accendono una alla volta, la foto si assesta e il modulo si illumina. Scorrendo, gli orari si accendono uno dopo l'altro come i piani della facciata, le foto si scoprono dall'alto e il resto arriva in fila (`data-r` in `page.tsx`, stili in fondo a `globals.css`). Il ":" di 3:10 lampeggia come un orologio. Con "riduci movimento" è tutto fermo; con `#png` nell'indirizzo la pagina è ferma e completa, per le catture.
+
 ## Cosa non c'è, perché è in dubbio
 - Gli orari di check-in e check-out: sul loro sito sono "10:00" tutti e due.
 - I prezzi delle camere e la distanza in km da Malpensa.

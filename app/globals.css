@@ -248,3 +248,64 @@ footer { background: var(--notte); color: var(--luce); padding: 80px 0 120px; }
 .sticky .c { background: var(--notte); color: var(--luce); border-top: 1px solid rgb(244 231 200 / .2); }
 .sticky .p { background: var(--luce); color: var(--ink); }
 @media (min-width: 900px) { .sticky { display: none; } }
+
+/* movimento: la notte si accende.
+   All'apertura le lettere dell'insegna si accendono una alla volta e la foto si assesta;
+   scorrendo, gli orari si accendono come i piani, le foto si scoprono, il resto arriva in fila.
+   Senza JS o con "riduci movimento" si vede tutto fermo. */
+.mosaico figure, .card .ph, .estate { overflow: hidden; }
+.mosaico img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.mosaico figure:hover img { transform: scale(1.04); }
+
+@keyframes settle { from { scale: 1.08; } to { scale: 1; } }
+@keyframes para { to { translate: 0 14%; } }
+@keyframes accende { 0% { opacity: .1; } 30% { opacity: 1; } 42% { opacity: .3; } 58% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes alone { from { filter: none; } 50% { filter: drop-shadow(0 0 14px rgb(244 231 200 / .7)); } to { filter: drop-shadow(0 0 6px rgb(244 231 200 / .28)); } }
+@keyframes sale { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: none; } }
+@keyframes bagliore { from { box-shadow: 0 0 0 rgb(244 231 200 / 0); } 55% { box-shadow: 0 0 110px rgb(244 231 200 / .5); } to { box-shadow: 0 0 60px rgb(244 231 200 / .25); } }
+@keyframes dalbasso { from { translate: 0 100%; } to { translate: none; } }
+@keyframes lampeggia { 50% { opacity: .15; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .foto { animation: settle 2.8s cubic-bezier(.2, .7, .2, 1) both; }
+  @supports (animation-timeline: scroll()) {
+    .hero .foto { animation: settle 2.8s cubic-bezier(.2, .7, .2, 1) both, para linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 940px; }
+  }
+  .arc text { animation: alone 1.8s 1.5s both; }
+  .arc tspan { animation: accende .9s both; animation-delay: calc(.4s + var(--i) * 75ms); }
+  .hero .lead { animation: sale 1s 1.2s both; }
+  .hero .strip { animation: sale 1s 1.4s both, bagliore 1.8s 1.9s both; }
+  .hero .diretto, .hero .esito { animation: sale 1s 1.6s both; }
+  .sticky { animation: dalbasso .6s 2.2s both; }
+  .voce .due { animation: lampeggia 2s steps(1) infinite; }
+
+  /* in sequenza allo scroll */
+  html.js [data-r="up"], html.js [data-r="seq"] > * {
+    opacity: 0; translate: 0 26px;
+    transition: opacity .8s ease, translate 1s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--i, 0) * 110ms);
+  }
+  html.js [data-r="up"][data-in], html.js [data-r="seq"][data-in] > * { opacity: 1; translate: none; }
+
+  /* le foto si scoprono dall'alto */
+  html.js [data-r="wipe"] img, html.js [data-r="seq"] .ph img {
+    clip-path: inset(0 0 100% 0); scale: 1.08;
+    transition: clip-path 1.2s cubic-bezier(.65, 0, .25, 1), scale 1.8s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--i, 0) * 130ms);
+  }
+  html.js [data-r="wipe"][data-in] img, html.js [data-r="seq"][data-in] .ph img { clip-path: inset(0); scale: 1; }
+  html.js [data-r="seq"] .num { opacity: 0; translate: -12px 0; transition: opacity .5s, translate .6s; transition-delay: calc(var(--i, 0) * 110ms + .7s); }
+  html.js [data-r="seq"][data-in] .num { opacity: 1; translate: none; }
+  html.js [data-r="wipe"] figcaption { opacity: 0; transition: opacity .8s; transition-delay: calc(var(--i, 0) * 130ms + .8s); }
+  html.js [data-r="wipe"][data-in] figcaption { opacity: 1; }
+
+  /* gli orari si accendono come i piani della facciata */
+  html.js [data-r="luci"] .h { color: rgb(244 231 200 / .14); transition: color .35s, text-shadow 1.4s; transition-delay: calc(var(--i) * 260ms); }
+  html.js [data-r="luci"] p { opacity: 0; transition: opacity .8s; transition-delay: calc(var(--i) * 260ms + .2s); }
+  html.js [data-r="luci"][data-in] .h { color: var(--luce); text-shadow: 0 0 22px rgb(244 231 200 / .35); }
+  html.js [data-r="luci"][data-in] p { opacity: 1; }
+}
+
+/* catture per l'anteprima (render con #png): tutto fermo e senza barra */
+html.png *, html.png *::before { animation: none !important; transition: none !important; }
+html.png .sticky { display: none; }
