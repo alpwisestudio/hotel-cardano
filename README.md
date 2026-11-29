@@ -20,11 +20,15 @@ La pagina è una notte al Cardano: si apre sulla facciata di sera, con il nome s
 ## Movimento
 Un solo ingresso: all'apertura le lettere dell'insegna si accendono una alla volta, poi testo e modulo salgono di 8 px. Niente cicli, parallasse o bagliori. Con "riduci movimento" è tutto fermo; con `#png` nell'indirizzo la pagina è ferma e senza barra in basso, per le catture.
 
-## Regole di stile (passata unslop, 29/11/2026)
+## Regole di stile (unslop e impeccable, 29/11/2026)
 - Spaziatura sulla griglia da 4 px.
 - Un solo accento, la luce dei piani (`--luce`): modulo per prenotare, barra in basso, targhette delle camere, bottone nel footer. Il resto è notte e giorno, senza gradienti di colore.
 - Raggi: 4 targhette, 8 bottoni, 12 card e foto, 16 pannelli.
 - Titoli e didascalie senza punto finale.
+- Le cifre (orari, prezzo, voti, date, numeri delle camere) sono in Albert Sans: lo zero di Marcellus sembra una O.
+- In inglese le recensioni sono tradotte, con "translated from Italian" e l'originale sotto.
+- Scegliendo una camera ("Verifica le date") il modulo la ricorda e limita gli ospiti alla sua capienza; senza camera il massimo è 4.
+- Sul telefono la barra Chiama la navetta | Prenota compare solo quando il modulo non è sullo schermo.
 
 ## Cosa non c'è, perché è in dubbio
 - Gli orari di check-in e check-out: sul loro sito sono "10:00" tutti e due.
@@ -32,6 +36,11 @@ Un solo ingresso: all'apertura le lettere dell'insegna si accendono una alla vol
 - L'orario del ristorante: sul sito ce ne sono due diversi.
 
 ## Da confermare con l'hotel
+- Cosa può fare chi atterra dopo l'ultima navetta delle 23:30 (taxi convenzionato? la reception organizza?). Oggi la pagina non lo dice.
+- Letto e metri quadri di ogni tipo di camera: sul loro sito i sei tipi hanno lo stesso testo, quindi le schede distinguono solo capienza e "rinnovata".
+- Quando apre la piscina.
+- Il numero di recensioni su Tripadvisor (circa 950 secondo eDreams, da verificare).
+- Una foto della facciata di notte più grande: quella del sito è 1200 px e sui desktop larghi si vede morbida.
 - Il logo in alta risoluzione: quello del sito è 100 px.
 - Gli orari di check-in e check-out e del ristorante.
 - Se le camere con le tende rosse (doppia 304, singola 107) sono ancora così o sono state rinnovate.

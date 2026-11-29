@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Booking } from "./booking";
 import { size } from "./img-sizes";
 import { LangToggle, useLang } from "./lang";
@@ -25,13 +25,39 @@ const Nome = () => (
   </>
 );
 
-function Foto({ src, alt, className, sizes = "100vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
+// In inglese le citazioni sono tradotte e lo diciamo; l'originale resta sotto, in piccolo.
+function Citazione({ it, orig, en, chi }: { it: boolean; orig: string; en: string; chi: string }) {
+  return it ? (
+    <>
+      <q lang="it">{orig}</q>
+      <cite>{chi}</cite>
+    </>
+  ) : (
+    <>
+      <q>{en}</q>
+      <cite>{chi}, translated from Italian</cite>
+      <p className="orig" lang="it">{orig}</p>
+    </>
+  );
+}
+
+function Foto({ src, alt, className, sizes = "100vw", preload }: { src: string; alt: string; className?: string; sizes?: string; preload?: boolean }) {
   const [w, h] = size[src];
-  return <Image src={`/img/${src}`} alt={alt} width={w} height={h} className={className} sizes={sizes} priority={priority} />;
+  return <Image src={`/img/${src}`} alt={alt} width={w} height={h} className={className} sizes={sizes} preload={preload} />;
 }
 
 export default function Home() {
   const it = useLang() === "it";
+  const [camera, setCamera] = useState<number | null>(null);
+  // Sul telefono la barra in basso sparisce mentre il modulo per prenotare è sullo schermo.
+  const [moduloVisibile, setModuloVisibile] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById("prenota");
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setModuloVisibile(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Con #png nell'indirizzo (catture) la pagina è ferma e senza barra in basso.
   useEffect(() => {
@@ -54,13 +80,13 @@ export default function Home() {
     ["Riparti", "La mattina la prima navetta parte alle 5:00", "You fly out", "In the morning the first shuttle leaves at 5:00"],
   ];
 
-  const camere: [string, string, string, string, string, string][] = [
-    ["doppia-deluxe.jpg", "108", "Doppia deluxe", "Deluxe double", "2 persone, rinnovata", "2 people, renovated"],
-    ["doppia-superior.jpg", "128", "Doppia superior", "Superior double", "2 persone", "2 people"],
-    ["doppia.jpg", "304", "Doppia", "Double", "2 persone", "2 people"],
-    ["singola.jpg", "107", "Singola", "Single", "1 persona", "1 person"],
-    ["tripla.jpg", "110", "Tripla", "Triple", "fino a 3 persone", "up to 3 people"],
-    ["quadrupla.jpg", "111", "Quadrupla", "Quadruple", "fino a 4 persone", "up to 4 people"],
+  const camere: [string, string, string, string, string, string, number][] = [
+    ["doppia-deluxe.jpg", "108", "Doppia deluxe", "Deluxe double", "2 persone, rinnovata", "2 people, renovated", 2],
+    ["doppia-superior.jpg", "128", "Doppia superior", "Superior double", "2 persone", "2 people", 2],
+    ["doppia.jpg", "304", "Doppia", "Double", "2 persone", "2 people", 2],
+    ["singola.jpg", "107", "Singola", "Single", "1 persona", "1 person", 1],
+    ["tripla.jpg", "110", "Tripla", "Triple", "fino a 3 persone", "up to 3 people", 3],
+    ["quadrupla.jpg", "111", "Quadrupla", "Quadruple", "fino a 4 persone", "up to 4 people", 4],
   ];
 
   const dotazioni: [string, string][] = [
@@ -69,9 +95,7 @@ export default function Home() {
     ["TV con canali satellitari", "Satellite TV"],
     ["Wi-Fi gratuito", "Free Wi-Fi"],
     ["Cassaforte", "Safe"],
-    ["Sveglia dalla reception", "Wake-up call from reception"],
-    ["Mobili in rovere e mogano", "Oak and mahogany furniture"],
-    ["Lampade Artemide", "Artemide lamps"],
+    ["Mobili in rovere e mogano, lampade Artemide", "Oak and mahogany furniture, Artemide lamps"],
   ];
 
   const mosaico: [string, string, string, string, string][] = [
@@ -83,25 +107,20 @@ export default function Home() {
   ];
 
   const servizi: [string, string][] = [
-    ["Reception 24 ore", "24-hour reception"],
-    ["Navetta per Malpensa", "Malpensa shuttle"],
-    ["Parcheggio gratuito", "Free parking"],
-    ["Garage videosorvegliato", "CCTV garage"],
+    ["Garage videosorvegliato, anche per lunghi periodi", "CCTV garage, also for long stays"],
     ["Deposito bagagli", "Luggage storage"],
     ["Animali piccoli ammessi", "Small pets welcome"],
     ["Biciclette a noleggio", "Bike rental"],
-    ["Lavanderia esterna", "Laundry service"],
-    ["Ascensore", "Lift"],
-    ["Aria condizionata", "Air conditioning"],
-    ["Cassaforte", "Safe"],
-    ["Servizio sveglia", "Wake-up service"],
+    ["Lavanderia esterna", "Laundry (external service)"],
+    ["Sveglia dalla reception", "Wake-up call from reception"],
   ];
 
-  const recensioni: [string, string][] = [
-    ["Quando ho chiamato per il servizio navetta dall'aeroporto di Malpensa, sono stati molto gentili al telefono.", t("piyo, su Google, novembre 2026", "piyo, on Google, November 2026")],
-    ["Camera bella pulita ordinata, bagno nuovo elegante bello. Dormito bene, colazione varia dal dolce al salato apprezzata.", t("Caramella, su Google, novembre 2026", "Caramella, on Google, November 2026")],
-    ["Hotel molto comodo per chi parte in aereo la mattina presto o arriva molto tardi.", t("Pi1974, su Tripadvisor", "Pi1974, on Tripadvisor")],
+  const recensioni: [string, string, string][] = [
+    ["Quando ho chiamato per il servizio navetta dall'aeroporto di Malpensa, sono stati molto gentili al telefono.", "When I called about the shuttle from Malpensa airport, they were very kind on the phone.", t("piyo, su Google, novembre 2026", "piyo, on Google, November 2026")],
+    ["Camera bella pulita ordinata, bagno nuovo elegante bello. Dormito bene, colazione varia dal dolce al salato apprezzata.", "Nice, clean, tidy room, with a new and elegant bathroom. Slept well, and the breakfast, from sweet to savoury, was appreciated.", t("Caramella, su Google, novembre 2026", "Caramella, on Google, November 2026")],
+    ["Hotel molto comodo per chi parte in aereo la mattina presto o arriva molto tardi.", "A very convenient hotel if you fly out early in the morning or arrive very late.", t("Pi1974, su Tripadvisor", "Pi1974, on Tripadvisor")],
   ];
+
 
   const vie: [string, string, string, string][] = [
     ["Da Malpensa", "Con la navetta dell'hotel, dalle 5:00 alle 23:30: chiami lo 0331 261011", "From Malpensa", "With the hotel shuttle, from 5:00 to 23:30: call +39 0331 261011"],
@@ -144,7 +163,7 @@ export default function Home() {
 
       <main>
         <section className="hero">
-          <Foto src="facciata-notte.jpg" alt={t("L'Hotel Cardano di notte, con i piani illuminati", "Hotel Cardano at night, with its floors lit up")} className="foto" priority />
+          <Foto src="facciata-notte.jpg" alt={t("L'Hotel Cardano di notte, con i piani illuminati", "Hotel Cardano at night, with its floors lit up")} className="foto" preload />
           <svg className="arc pc" viewBox="0 0 1440 260" aria-hidden="true">
             <path id="curva" d="M 170 250 Q 720 -10 1270 250" fill="none" />
             <text fontSize="104"><textPath href="#curva" startOffset="50%" textAnchor="middle"><Nome /></textPath></text>
@@ -161,7 +180,11 @@ export default function Home() {
                 "A four-star hotel in Cardano al Campo, near Malpensa airport. Reception stays open all night."
               )}
             </h1>
-            <Booking id="prenota" />
+            <Booking
+              id="prenota"
+              camera={camera === null ? null : { nome: t(camere[camera][2], camere[camera][3]), cap: camere[camera][6] }}
+              onClear={() => setCamera(null)}
+            />
           </div>
         </section>
 
@@ -217,7 +240,7 @@ export default function Home() {
               )}</p>
             </div>
             <div className="cards">
-              {camere.map(([src, n, ni, ne, pi, pe]) => (
+              {camere.map(([src, n, ni, ne, pi, pe], k) => (
                 <article className="card" key={n}>
                   <div className="ph">
                     <Foto src={src} alt={t(`Camera ${n}, ${ni.toLowerCase()}`, `Room ${n}, ${ne.toLowerCase()}`)} sizes="(min-width: 1000px) 33vw, (min-width: 700px) 50vw, 80vw" />
@@ -227,7 +250,10 @@ export default function Home() {
                     <h3>{t(ni, ne)}</h3>
                     <div className="meta">
                       <span>{t(pi, pe)}</span>
-                      <a href="#prenota">{t("Verifica", "Check")}</a>
+                      <a href="#prenota" onClick={() => setCamera(k)}>
+                        {t("Verifica le date", "Check dates")}
+                        <span className="sr"> {t(`per la ${ni.toLowerCase()}`, `for the ${ne.toLowerCase()}`)}</span>
+                      </a>
                     </div>
                   </div>
                 </article>
@@ -243,8 +269,12 @@ export default function Home() {
           <div className="wrap">
             <div className="ora" aria-hidden>3:10</div>
             <div>
-              <q lang="it">Arrivati alle 3.10 di notte in hotel siamo stati accolti immediatamente, check in velocissimo.</q>
-              <cite>{t("Pi1974, su Tripadvisor", "Pi1974, on Tripadvisor")}</cite>
+              <Citazione
+                it={it}
+                orig="Arrivati alle 3.10 di notte in hotel siamo stati accolti immediatamente, check in velocissimo."
+                en="We arrived at the hotel at 3:10 at night and were welcomed straight away, a very quick check-in."
+                chi={t("Pi1974, su Tripadvisor", "Pi1974, on Tripadvisor")}
+              />
               <p className="r">{t(
                 "Se il volo fa tardi non devi avvisare nessuno: la reception è aperta 24 ore su 24.",
                 "If your flight is late you don't need to warn anyone: reception is open 24 hours a day."
@@ -277,7 +307,7 @@ export default function Home() {
         </section>
 
         <div className="chiaro">
-          <section className="sez giorno">
+          <section className="sez giorno" id="piscina">
             <div className="wrap">
               <div className="testa">
                 <h2>{t("D'estate, la piscina", "In summer, the pool")}</h2>
@@ -306,10 +336,9 @@ export default function Home() {
                 </div>
               </div>
               <div className="lista-r">
-                {recensioni.map(([q, c]) => (
+                {recensioni.map(([q, en, c]) => (
                   <blockquote key={c}>
-                    <q lang="it">{q}</q>
-                    <cite>{c}</cite>
+                    <Citazione it={it} orig={q} en={en} chi={c} />
                   </blockquote>
                 ))}
               </div>
@@ -378,7 +407,7 @@ export default function Home() {
               <ul>
                 <li><a href="#camere">{t("Camere", "Rooms")}</a></li>
                 <li><a href="#servizi">{t("Servizi", "Services")}</a></li>
-                <li><a href="#servizi">{t("Piscina e giardino", "Pool and garden")}</a></li>
+                <li><a href="#piscina">{t("Piscina e giardino", "Pool and garden")}</a></li>
               </ul>
             </div>
             <div>
@@ -392,7 +421,7 @@ export default function Home() {
             <div>
               <h3>{t("Contatti", "Contact")}</h3>
               <ul>
-                <li><a href={TEL}>0331 261011</a></li>
+                <li><a href={TEL}>{t("0331 261011", "+39 0331 261011")}</a></li>
                 <li>Fax 0331 730829</li>
                 <li><a href="mailto:info@cardanohotel.com">info@cardanohotel.com</a></li>
                 <li>{t("Reception 24 ore su 24", "Reception open 24 hours")}</li>
@@ -415,8 +444,8 @@ export default function Home() {
         </div>
       </footer>
 
-      <div className="sticky">
-        <a className="c" href={TEL}>{t("Navetta", "Shuttle")}</a>
+      <div className={`sticky${moduloVisibile ? " via" : ""}`} inert={moduloVisibile}>
+        <a className="c" href={TEL}>{t("Chiama la navetta", "Call the shuttle")}</a>
         <a className="p" href="#prenota">{t("Prenota", "Book")}</a>
       </div>
     </>

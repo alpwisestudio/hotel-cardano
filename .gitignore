@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 design/*.jpg
+
+# rapporti di impeccable (locali)
+.impeccable/
