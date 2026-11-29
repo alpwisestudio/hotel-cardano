@@ -33,29 +33,9 @@ function Foto({ src, alt, className, sizes = "100vw", priority }: { src: string;
 export default function Home() {
   const it = useLang() === "it";
 
-  // Mostra le sezioni quando entrano nello schermo. Con #png (catture) mostra tutto subito.
+  // Con #png nell'indirizzo (catture) la pagina è ferma e senza barra in basso.
   useEffect(() => {
-    // "js" nasconde le sezioni sotto il primo schermo finché non ci arrivi; "png" ferma tutto.
-    const root = document.documentElement;
-    const els = document.querySelectorAll<HTMLElement>("[data-r]");
-    if (location.hash === "#png") root.classList.add("png");
-    else root.classList.add("js");
-    if (location.hash === "#png" || !("IntersectionObserver" in window)) {
-      els.forEach((e) => e.setAttribute("data-in", ""));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.setAttribute("data-in", "");
-            io.unobserve(en.target);
-          }
-        }),
-      { rootMargin: "0px 0px -10% 0px" }
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    if (location.hash === "#png") document.documentElement.classList.add("png");
   }, []);
   const t = (i: string, e: string) => (it ? i : e);
 
@@ -68,10 +48,10 @@ export default function Home() {
   ];
 
   const passi: [string, string, string, string][] = [
-    ["Atterri a Malpensa", "Recuperi i bagagli e ci chiami.", "You land at Malpensa", "Collect your bags and give us a call."],
-    ["Chiami lo 0331 261011", "La navetta parte dall'hotel e ti viene a prendere.", "Call +39 0331 261011", "The shuttle leaves the hotel and comes to pick you up."],
-    ["Arrivi in hotel", "Anche di notte: la reception è aperta 24 ore su 24.", "You reach the hotel", "Even at night: reception is open 24 hours a day."],
-    ["Riparti", "La mattina la prima navetta parte alle 5:00.", "You fly out", "In the morning the first shuttle leaves at 5:00."],
+    ["Atterri a Malpensa", "Recuperi i bagagli e ci chiami", "You land at Malpensa", "Collect your bags and give us a call"],
+    ["Chiami lo 0331 261011", "La navetta parte dall'hotel e ti viene a prendere", "Call +39 0331 261011", "The shuttle leaves the hotel and comes to pick you up"],
+    ["Arrivi in hotel", "Anche di notte: la reception è aperta 24 ore su 24", "You reach the hotel", "Even at night: reception is open 24 hours a day"],
+    ["Riparti", "La mattina la prima navetta parte alle 5:00", "You fly out", "In the morning the first shuttle leaves at 5:00"],
   ];
 
   const camere: [string, string, string, string, string, string][] = [
@@ -124,10 +104,10 @@ export default function Home() {
   ];
 
   const vie: [string, string, string, string][] = [
-    ["Da Malpensa", "Con la navetta dell'hotel, dalle 5:00 alle 23:30: chiami lo 0331 261011.", "From Malpensa", "With the hotel shuttle, from 5:00 to 23:30: call +39 0331 261011."],
-    ["In auto", "Parcheggio gratuito davanti all'hotel e garage sotterraneo.", "By car", "Free parking in front of the hotel and an underground garage."],
-    ["Per Milano in treno", "Malpensa Express dall'aeroporto a Cadorna, ogni 30 minuti, circa 40 minuti di viaggio.", "To Milan by train", "Malpensa Express from the airport to Cadorna, every 30 minutes, about 40 minutes."],
-    ["Per Milano in autobus", "Dall'aeroporto alla Stazione Centrale, ogni 20 minuti, circa 30 minuti senza traffico.", "To Milan by bus", "From the airport to Milano Centrale, every 20 minutes, about 30 minutes without traffic."],
+    ["Da Malpensa", "Con la navetta dell'hotel, dalle 5:00 alle 23:30: chiami lo 0331 261011", "From Malpensa", "With the hotel shuttle, from 5:00 to 23:30: call +39 0331 261011"],
+    ["In auto", "Parcheggio gratuito davanti all'hotel e garage sotterraneo", "By car", "Free parking in front of the hotel and an underground garage"],
+    ["Per Milano in treno", "Malpensa Express dall'aeroporto a Cadorna, ogni 30 minuti, circa 40 minuti di viaggio", "To Milan by train", "Malpensa Express from the airport to Cadorna, every 30 minutes, about 40 minutes"],
+    ["Per Milano in autobus", "Dall'aeroporto alla Stazione Centrale, ogni 20 minuti, circa 30 minuti senza traffico", "To Milan by bus", "From the airport to Milano Centrale, every 20 minutes, about 30 minutes without traffic"],
   ];
 
   const faq: [string, string, string, string][] = [
@@ -186,9 +166,9 @@ export default function Home() {
         </section>
 
         <section className="orari" aria-label={t("Gli orari dell'hotel", "Hotel hours")}>
-          <ol className="wrap" data-r="luci">
-            {orari.map(([h, i, e], k) => (
-              <li key={i} style={v(k)}>
+          <ol className="wrap">
+            {orari.map(([h, i, e]) => (
+              <li key={i}>
                 <div className="h">{h}</div>
                 <p>{t(i, e)}</p>
               </li>
@@ -198,22 +178,22 @@ export default function Home() {
 
         <section className="sez" id="navetta">
           <div className="wrap">
-            <div className="testa" data-r="up">
-              <h2>{t("La navetta per Malpensa.", "The Malpensa shuttle.")}</h2>
+            <div className="testa">
+              <h2>{t("La navetta per Malpensa", "The Malpensa shuttle")}</h2>
               <p>{t(
                 "Ti veniamo a prendere al terminal e ti riportiamo noi quando riparti. Basta una telefonata alla reception.",
                 "We pick you up at the terminal and take you back when you leave. Just call reception."
               )}</p>
             </div>
             <div className="nv">
-              <ol className="passi" data-r="seq">
-                {passi.map(([bi, si, be, se], k) => (
-                  <li key={bi} style={v(k)}>
+              <ol className="passi">
+                {passi.map(([bi, si, be, se]) => (
+                  <li key={bi}>
                     <div><b>{t(bi, be)}</b><span>{t(si, se)}</span></div>
                   </li>
                 ))}
               </ol>
-              <div className="prezzo" data-r="up" style={v(3)}>
+              <div className="prezzo">
                 <div className="n">5 €</div>
                 <p>{t("a persona. Gratis per i minori di 18 anni.", "per person. Free for under-18s.")}</p>
                 <dl>
@@ -229,16 +209,16 @@ export default function Home() {
 
         <section className="sez camere" id="camere">
           <div className="wrap">
-            <div className="testa" data-r="up">
-              <h2>{t("Sessanta camere, sei tipi.", "Sixty rooms, six types.")}</h2>
+            <div className="testa">
+              <h2>{t("Sessanta camere, sei tipi", "Sixty rooms, six types")}</h2>
               <p>{t(
                 "Per una notte prima del volo o per una settimana di lavoro. Il numero sulla foto è quello della camera fotografata.",
                 "For one night before your flight or a week of work. The number on each photo is the room it shows."
               )}</p>
             </div>
-            <div className="cards" data-r="seq">
-              {camere.map(([src, n, ni, ne, pi, pe], k) => (
-                <article className="card" key={n} style={v(k % 3)}>
+            <div className="cards">
+              {camere.map(([src, n, ni, ne, pi, pe]) => (
+                <article className="card" key={n}>
                   <div className="ph">
                     <Foto src={src} alt={t(`Camera ${n}, ${ni.toLowerCase()}`, `Room ${n}, ${ne.toLowerCase()}`)} sizes="(min-width: 1000px) 33vw, (min-width: 700px) 50vw, 80vw" />
                     <span className="num" aria-hidden>{n}</span>
@@ -253,16 +233,16 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            <div className="dotazioni" data-r="seq">
-              {dotazioni.map(([i, e], k) => <div key={i} style={v(k)}>{t(i, e)}</div>)}
+            <div className="dotazioni">
+              {dotazioni.map(([i, e]) => <div key={i}>{t(i, e)}</div>)}
             </div>
           </div>
         </section>
 
         <section className="sez voce">
           <div className="wrap">
-            <div className="ora" aria-hidden data-r="up">3<span className="due">:</span>10</div>
-            <div data-r="up" style={v(2)}>
+            <div className="ora" aria-hidden>3:10</div>
+            <div>
               <q lang="it">Arrivati alle 3.10 di notte in hotel siamo stati accolti immediatamente, check in velocissimo.</q>
               <cite>{t("Pi1974, su Tripadvisor", "Pi1974, on Tripadvisor")}</cite>
               <p className="r">{t(
@@ -275,42 +255,40 @@ export default function Home() {
 
         <section className="sez inhotel" id="servizi">
           <div className="wrap">
-            <div className="testa" data-r="up">
-              <h2>{t("Tutto quello che serve, senza uscire.", "Everything you need, without going out.")}</h2>
+            <div className="testa">
+              <h2>{t("Tutto quello che serve, senza uscire", "Everything you need, without going out")}</h2>
               <p>{t(
                 "Colazione dalle 6:30, lounge bar e ristorante la sera, la hall con il Wi-Fi e, d'estate, la piscina in giardino.",
                 "Breakfast from 6:30, lounge bar and restaurant in the evening, a lobby with Wi-Fi and, in summer, the pool in the garden."
               )}</p>
             </div>
-            <div className="mosaico" data-r="wipe">
+            <div className="mosaico">
               {mosaico.map(([src, bi, si, be, se], k) => (
-                <figure key={src} className={k === 0 ? "big" : undefined} style={v(k)}>
+                <figure key={src} className={k === 0 ? "big" : undefined}>
                   <Foto src={src} alt="" sizes={k === 0 ? "(min-width: 900px) 50vw, 100vw" : "(min-width: 900px) 25vw, 50vw"} />
                   <figcaption><b>{t(bi, be)}</b>{t(si, se)}</figcaption>
                 </figure>
               ))}
             </div>
-            <div className="servizi" data-r="seq">
-              {servizi.map(([i, e], k) => <div key={i} style={v(k % 4)}>{t(i, e)}</div>)}
+            <div className="servizi">
+              {servizi.map(([i, e]) => <div key={i}>{t(i, e)}</div>)}
             </div>
           </div>
         </section>
 
-        <div className="alba" aria-hidden="true" />
-
         <div className="chiaro">
-          <section className="sez giorno" style={{ paddingTop: 30 }}>
+          <section className="sez giorno">
             <div className="wrap">
-              <div className="testa" data-r="up">
-                <h2>{t("D'estate, la piscina.", "In summer, the pool.")}</h2>
+              <div className="testa">
+                <h2>{t("D'estate, la piscina", "In summer, the pool")}</h2>
                 <p>{t(
                   "Giardino privato, solarium e piscina all'aperto, liberi per tutti gli ospiti. Il Wi-Fi arriva anche lì.",
                   "Private garden, sun terrace and outdoor pool, free for all guests. The Wi-Fi reaches there too."
                 )}</p>
               </div>
-              <div className="estate" data-r="wipe">
+              <div className="estate">
                 <Foto src="piscina-edificio.jpg" alt={t("La piscina con la facciata curva", "The pool and the curved façade")} className="a" sizes="(min-width: 900px) 60vw, 100vw" />
-                <div className="side" style={v(2)}>
+                <div className="side">
                   <Foto src="piscina-lettini.jpg" alt={t("I lettini a bordo piscina", "Sun loungers by the pool")} sizes="(min-width: 900px) 38vw, 100vw" />
                   <Foto src="facciata-c.jpg" alt={t("La facciata con la C del logo", "The façade with the logo's C")} sizes="(min-width: 900px) 38vw, 100vw" />
                 </div>
@@ -318,18 +296,18 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="sez" style={{ paddingTop: 0 }}>
+          <section className="sez recensioni">
             <div className="wrap rv">
               <div>
-                <h2>{t("Cosa dicono gli ospiti.", "What guests say.")}</h2>
-                <div className="voti" data-r="up">
+                <h2>{t("Cosa dicono gli ospiti", "What guests say")}</h2>
+                <div className="voti">
                   <div><b>4,3</b><span>{t("su Google,", "on Google,")}<br />{t("1.226 recensioni", "1,226 reviews")}</span></div>
                   <div><b>4,3</b><span>{t("su Tripadvisor", "on Tripadvisor")}</span></div>
                 </div>
               </div>
-              <div className="lista-r" data-r="seq">
-                {recensioni.map(([q, c], k) => (
-                  <blockquote key={c} style={v(k)}>
+              <div className="lista-r">
+                {recensioni.map(([q, c]) => (
+                  <blockquote key={c}>
                     <q lang="it">{q}</q>
                     <cite>{c}</cite>
                   </blockquote>
@@ -338,17 +316,17 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="sez" id="arrivo">
+          <section className="sez arrivo" id="arrivo">
             <div className="wrap">
-              <div className="testa" data-r="up">
-                <h2>{t("Come arrivare.", "Getting here.")}</h2>
+              <div className="testa">
+                <h2>{t("Come arrivare", "Getting here")}</h2>
                 <p>{t(
                   "Via al Campo 10, Cardano al Campo. Dall'hotel si raggiungono Malpensa con la navetta e Milano con il treno o l'autobus dall'aeroporto.",
                   "Via al Campo 10, Cardano al Campo. From the hotel you reach Malpensa by shuttle, and Milan by train or bus from the airport."
                 )}</p>
               </div>
               <div className="arr">
-                <div className="mappa" data-r="wipe">
+                <div className="mappa">
                   <Foto src="ingresso.jpg" alt={t("L'ingresso dell'Hotel Cardano in via al Campo", "The entrance of Hotel Cardano on Via al Campo")} sizes="(min-width: 900px) 55vw, 100vw" />
                   <div className="pin">
                     <b>Via al Campo 10</b>
@@ -356,9 +334,9 @@ export default function Home() {
                     <a href={MAPS} target="_blank" rel="noopener noreferrer">{t("Apri in Google Maps", "Open in Google Maps")}</a>
                   </div>
                 </div>
-                <ul className="vie" data-r="seq">
-                  {vie.map(([bi, si, be, se], k) => (
-                    <li key={bi} style={v(k)}><b>{t(bi, be)}</b><span>{t(si, se)}</span></li>
+                <ul className="vie">
+                  {vie.map(([bi, si, be, se]) => (
+                    <li key={bi}><b>{t(bi, be)}</b><span>{t(si, se)}</span></li>
                   ))}
                 </ul>
               </div>
@@ -367,10 +345,10 @@ export default function Home() {
 
           <section className="sez faq">
             <div className="wrap">
-              <h2 data-r="up">{t("Domande frequenti.", "Questions.")}</h2>
-              <div data-r="seq">
+              <h2>{t("Domande frequenti", "Common questions")}</h2>
+              <div>
                 {faq.map(([qi, ai, qe, ae], k) => (
-                  <details key={qi} open={k === 0} style={v(k)}>
+                  <details key={qi} open={k === 0}>
                     <summary>{t(qi, qe)}</summary>
                     <p>{t(ai, ae)}</p>
                   </details>
@@ -383,14 +361,14 @@ export default function Home() {
 
       <footer id="contatti">
         <div className="wrap">
-          <div className="f-top" data-r="up">
+          <div className="f-top">
             <div>
               <p className="f-nome">Hotel Cardano<br />Malpensa</p>
               <p className="ind">Via al Campo 10, 21010 Cardano al Campo (VA)</p>
             </div>
             <div className="f-pren">
               <b>{t("Prenota sul sito", "Book on our website")}</b>
-              <p>{t("La richiesta arriva direttamente alla reception.", "Your request goes straight to reception.")}</p>
+              <p>{t("La richiesta arriva direttamente alla reception", "Your request goes straight to reception")}</p>
               <a href="#prenota">{t("Verifica disponibilità", "Check availability")}</a>
             </div>
           </div>

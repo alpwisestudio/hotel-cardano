@@ -110,7 +110,7 @@ export function Booking({ id }: { id?: string }) {
             : `${nights} ${nights === 1 ? "night" : "nights"}, ${adults + kids} ${adults + kids === 1 ? "guest" : "guests"}. This is a preview: on the real site this opens the hotel's free rooms and rates for these dates.`}
         </p>
       ) : (
-        <p className="diretto">{it ? "Prenoti direttamente con l'hotel, senza intermediari." : "Book directly with the hotel, no middlemen."}</p>
+        <p className="diretto">{it ? "Prenoti direttamente con l'hotel, senza intermediari" : "Book directly with the hotel, no middlemen"}</p>
       )}
     </div>
   );

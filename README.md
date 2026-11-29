@@ -18,7 +18,13 @@ La pagina è una notte al Cardano: si apre sulla facciata di sera, con il nome s
 - `public/img/`: foto vere, tutte dal loro sito (cardanohotel.com).
 
 ## Movimento
-All'apertura le lettere dell'insegna si accendono una alla volta, la foto si assesta e il modulo si illumina. Scorrendo, gli orari si accendono uno dopo l'altro come i piani della facciata, le foto si scoprono dall'alto e il resto arriva in fila (`data-r` in `page.tsx`, stili in fondo a `globals.css`). Il ":" di 3:10 lampeggia come un orologio. Con "riduci movimento" è tutto fermo; con `#png` nell'indirizzo la pagina è ferma e completa, per le catture.
+Un solo ingresso: all'apertura le lettere dell'insegna si accendono una alla volta, poi testo e modulo salgono di 8 px. Niente cicli, parallasse o bagliori. Con "riduci movimento" è tutto fermo; con `#png` nell'indirizzo la pagina è ferma e senza barra in basso, per le catture.
+
+## Regole di stile (passata unslop, 29/11/2026)
+- Spaziatura sulla griglia da 4 px.
+- Un solo accento, la luce dei piani (`--luce`): modulo per prenotare, barra in basso, targhette delle camere, bottone nel footer. Il resto è notte e giorno, senza gradienti di colore.
+- Raggi: 4 targhette, 8 bottoni, 12 card e foto, 16 pannelli.
+- Titoli e didascalie senza punto finale.
 
 ## Cosa non c'è, perché è in dubbio
 - Gli orari di check-in e check-out: sul loro sito sono "10:00" tutti e due.
